@@ -303,9 +303,10 @@
     const t = TL(), v = $(root, 'video');
     t.fromTo($(root, '.cl-glow'), { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: 1.8, ease: 'power2.out' }, 0).fromTo($(root, '.cl-thx'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, .3);
     if (v) {
+      v.onended = () => { const sc = $(root, '.sc'), thx = $(root, '.cl-thx'); gsap.to($(root, '.cl-phone'), { opacity: 0, y: 30, duration: .7, ease: 'power2.in' }); gsap.to(thx, { opacity: 0, duration: .4, onComplete: () => { sc.classList.remove('wv'); gsap.to(thx, { opacity: 1, duration: .8 }); } }); gsap.to($(root, '.cl-logo'), { x: 0, duration: 1.1, ease: 'power3.inOut' }); gsap.to($(root, '.cl-glow'), { x: 0, duration: 1.1 }); };
       t.set($(root, '.cl-logo'), { x: -410 }, 0).set($(root, '.cl-glow'), { x: -300 }, 0)
         .fromTo($(root, '.cl-phone'), { opacity: 0, y: 70, rotate: 3 }, { opacity: 1, y: 0, rotate: 0, duration: 1.3, ease: 'cinema' }, .5)
-        .call(() => { v.currentTime = 0; v.muted = false; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => 0); }); }, null, 1.4);
+      .call(() => { v.currentTime = 0; v.muted = false; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => 0); }); }, null, 1.4);
     }
     return t;
   };
