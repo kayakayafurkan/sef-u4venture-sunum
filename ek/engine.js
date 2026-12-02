@@ -108,7 +108,7 @@
     b = nb; stamp(); emit(); scheduleAuto();
   };
   const next = () => {
-    clearTimer(); if (busy) { busy.progress(1); busy = null; }
+    clearTimer(); if (busy) { busy.progress(1); busy = null; clearTimer(); }
     if (!t0) { t0 = Date.now(); }
     const bs = beatsOf(s);
     if (b < bs.length) { busy = runBeat(s, b); b++; busy.add(() => { busy = null; scheduleAuto(); }); stamp(); emit(); }
