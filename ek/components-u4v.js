@@ -190,7 +190,7 @@
       <div class="mk-p p1"><div class="mk-hero"><div class="mk-big u-cnt" data-value="${c.p1.value}"></div><div class="mk-bl">${c.p1.label}</div></div>
         <div class="mk-side">${c.p1.stats.map(s => `<div class="mk-s"><div class="mk-sv">${s.numeric ? `<span class="u-cnt" data-value="${s.value}"></span>` : s.value}</div><div class="mk-sl">${s.label}</div></div>`).join('')}</div>
         <div class="mk-tl">${c.p1.timeline.map(x => `<div class="mk-tp"><b>${x.d}</b><span>${x.t}</span></div>`).join('')}</div>
-        <div class="mk-ref">${c.p1.ref}</div></div>
+        ${c.p1.ref ? `<div class="mk-ref">${c.p1.ref}</div>` : ''}</div>
       <div class="mk-p p2"><div class="mk-rings">${c.p2.rings.map((r, i) => `<div class="mk-ring r${i}" style="--d:${640 - i * 210}px"><span>${r.name}</span></div>`).join('')}</div>
         <div class="mk-calc">${c.p2.rows.map((r, i) => `<div class="mk-c c${i}"><div class="mk-cv">${r.v}</div><div class="mk-cn">${r.n}</div><div class="mk-cf">${r.f}</div></div>`).join('')}</div></div>
       ${tag(c.internal)}${src(c)}</div>`,
@@ -265,13 +265,12 @@
 
   /* ---------------- 9) BÜYÜME + FİNANS + YATIRIM ---------------- */
   C.growth = c => ({
-    html: `<div class="sc gw">${logo()}<h1 class="stitle gw-h g1">${c.h1}</h1><h1 class="stitle gw-h g2">${c.h2}</h1><h1 class="stitle gw-h g3">${c.h3}</h1>
+    html: `<div class="sc gw">${logo()}<h1 class="stitle gw-h g1">${c.h1}</h1><h1 class="stitle gw-h g2">${c.h3}</h1>
       <div class="gw-p q1"><div class="gw-fk">${c.kpis.map(k => `<div class="gw-k"><div class="gw-kv">${k.v}</div><div class="gw-kl">${k.l}</div></div>`).join('')}</div>
         <div class="gw-trl"><div class="gw-trl-h">${c.trl.h}</div><div class="gw-trl-v"><span>${c.trl.from}</span><i>→</i><b>${c.trl.to}</b></div></div><div class="gw-badge">${c.badge}</div></div>
-      <div class="gw-p q2"><div class="gw-ip">${c.ip.map(x => `<div class="gw-i"><div class="gw-in">${x.k}</div><div class="gw-it">${x.t}</div><div class="gw-id">${x.d}</div></div>`).join('')}</div><div class="gw-next">${c.next}</div></div>
-      <div class="gw-p q3"><div class="gw-uses">${c.uses.map(u => `<div class="gw-u"><div class="fl-ic">${ic(u.icon)}</div><div class="gw-ut">${u.t}</div></div>`).join('')}</div></div>
+      <div class="gw-p q2"><div class="gw-uses">${c.uses.map(u => `<div class="gw-u"><div class="fl-ic">${ic(u.icon)}</div><div class="gw-ut">${u.t}</div></div>`).join('')}</div></div>
       ${tag(c.internal)}${src(c)}</div>`,
-    beats: [beat('plan', 'gw.n', { trigger: 'auto', afterSec: .4 }, { n: 1 }), beat('is-paketleri', 'gw.n', {}, { n: 2 }), beat('kullanim', 'gw.n', {}, { n: 3 })]
+    beats: [beat('plan', 'gw.n', { trigger: 'auto', afterSec: .4 }, { n: 1 }), beat('kullanim', 'gw.n', {}, { n: 2 })]
   });
   U.init['gw.n'] = root => { gs($$(root, '.gw-h,.gw-p'), { opacity: 0 }); gs($$(root, '.gw-badge,.gw-trl'), { opacity: 0 }); gs($$(root, '.gw-k'), { opacity: 0 }); };
   U.fx['gw.n'] = (root, r) => {
@@ -279,8 +278,8 @@
     if (n > 1) t.to($$(root, `.gw-h.g${n - 1},.q${n - 1}`), { opacity: 0, y: -26, duration: .5, ease: 'power2.in' }, 0);
     t.set($$(root, `.gw-h.g${n},.q${n}`), { opacity: 1, y: 0 }, .45).fromTo($(root, `.gw-h.g${n}`), { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, .45);
     if (n === 1) t.fromTo($$(root, '.gw-k'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, stagger: .25, ease: 'cinema' }, .9).fromTo($(root, '.gw-trl'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, 1.9).to($(root, '.gw-badge'), { opacity: 1, duration: .6 }, 2.4);
-    if (n === 2) t.fromTo($$(root, '.gw-i'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema', stagger: .3 }, .9).fromTo($(root, '.gw-next'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8 }, 2.0);
-    if (n === 3) t.fromTo($$(root, '.gw-u'), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: .8, ease: 'cinema', stagger: .15 }, .8);
+    if (n === 99) t.fromTo($$(root, '.gw-i'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema', stagger: .3 }, .9).fromTo($(root, '.gw-next'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8 }, 2.0);
+    if (n === 2) t.fromTo($$(root, '.gw-u'), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: .8, ease: 'cinema', stagger: .15 }, .8);
     return t;
   };
 
@@ -296,12 +295,12 @@
 
   /* ---------------- 11) KAPANIŞ ---------------- */
   C.closing = c => ({
-    html: `<div class="sc cl${c.videoSrc ? ' wv' : ''}"><div class="cl-glow"></div><img class="cl-logo" data-shared="logo" src="assets/sef-logo.png" alt="ŞEF"><div class="cl-h">${c.title}</div>
+    html: `<div class="sc cl${c.videoSrc ? ' wv' : ''}"><div class="cl-glow"></div><img class="cl-logo" src="assets/sef-logo.png" alt="ŞEF"><div class="cl-h">${c.title}</div>
       <div class="cl-thx"><div class="cl-t">${c.thanks}</div><div class="cl-s">${c.slogan}</div>${c.url ? `<div class="cl-link">${c.qr ? `<img class="cl-qr" src="${c.qr}" alt="QR">` : ''}<div class="cl-u">${c.url}</div></div>` : ''}</div>
       ${c.videoSrc ? `<div class="cl-phone"><div class="dm-screen"><video src="${c.videoSrc}" ${c.poster ? `poster="${c.poster}"` : ''} playsinline preload="metadata"></video></div></div>` : ''}</div>`,
     beats: [beat('thanks', 'cl.thanks', { trigger: 'auto', afterSec: .4 })]
   });
-  U.init['cl.thanks'] = root => { gs($(root, '.cl-glow'), { xPercent: -50, yPercent: -50, opacity: 0 }); gs($$(root, '.cl-h,.cl-thx,.cl-phone'), { opacity: 0 }); };
+  U.init['cl.thanks'] = root => { gs($(root, '.cl-glow'), { xPercent: -50, yPercent: -50, opacity: 0 }); gs($$(root, '.cl-h,.cl-thx,.cl-phone'), { opacity: 0 }); if ($(root, 'video')) { gs($(root, '.cl-logo'), { x: -410 }); gs($(root, '.cl-glow'), { x: -300 }); } };
   U.fx['cl.title'] = root => TL().fromTo($(root, '.cl-glow'), { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: 1.8, ease: 'power2.out' }, 0).fromTo($(root, '.cl-h'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.2, ease: 'cinema' }, .2);
   U.fx['cl.thanks'] = root => {
     const t = TL(), v = $(root, 'video');
