@@ -258,23 +258,20 @@
   U.fx['tc.layers'] = root => TL().fromTo($$(root, '.tc-l'), { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 1.0, ease: 'cinema', stagger: .4 }, 0);
 
   /* ---------------- 9) BÜYÜME + FİNANS + YATIRIM ---------------- */
-  C.growth = c => {
-    const mx = Math.max(...c.series), bw = 60, gap = 24;
-    return {
-      html: `<div class="sc gw">${logo()}<h1 class="stitle gw-h g1">${c.h2}</h1><h1 class="stitle gw-h g2">${c.h3}</h1>
-        <div class="gw-p q1"><div class="gw-chart"><svg viewBox="0 0 ${12 * (bw + gap)} 420" class="gw-svg">${c.series.map((v, i) => `<rect class="gw-bar${i === 11 ? ' last' : ''}" x="${i * (bw + gap)}" y="${420 - v / mx * 400}" width="${bw}" height="${v / mx * 400}" rx="8"/>`).join('')}</svg><div class="gw-ax">${Array.from({ length: 12 }, (_, i) => `<span>${i + 1}</span>`).join('')}</div><div class="gw-ay">${c.axis}</div></div>
-          <div class="gw-kpis">${c.kpis.map(k => `<div class="gw-k"><div class="gw-kv">${k.v}</div><div class="gw-kl">${k.l}</div></div>`).join('')}</div><div class="gw-badge">${c.badge}</div></div>
-        <div class="gw-p q2"><div class="gw-uses">${c.uses.map(u => `<div class="gw-u"><div class="fl-ic">${ic(u.icon)}</div><div class="gw-ut">${u.t}</div></div>`).join('')}</div></div>
-        ${tag(c.internal)}${src(c)}</div>`,
-      beats: [beat('proj', 'gw.n', {}, { n: 1 }), beat('kullanim', 'gw.n', {}, { n: 2 })]
-    };
-  };
-  U.init['gw.n'] = root => { gs($$(root, '.gw-h,.gw-p'), { opacity: 0 }); gs($$(root, '.gw-bar'), { scaleY: 0, transformOrigin: '50% 100%' }); gs($$(root, '.gw-ax,.gw-ay,.gw-badge'), { opacity: 0 }); gs($$(root, '.gw-k'), { opacity: 0 }); };
+  C.growth = c => ({
+    html: `<div class="sc gw">${logo()}<h1 class="stitle gw-h g1">${c.h2}</h1><h1 class="stitle gw-h g2">${c.h3}</h1>
+      <div class="gw-p q1"><div class="gw-fk">${c.kpis.map(k => `<div class="gw-k"><div class="gw-kv">${k.v}</div><div class="gw-kl">${k.l}</div></div>`).join('')}</div>
+        <div class="gw-trl"><div class="gw-trl-h">${c.trl.h}</div><div class="gw-trl-v"><span>${c.trl.from}</span><i>→</i><b>${c.trl.to}</b></div></div><div class="gw-badge">${c.badge}</div></div>
+      <div class="gw-p q2"><div class="gw-uses">${c.uses.map(u => `<div class="gw-u"><div class="fl-ic">${ic(u.icon)}</div><div class="gw-ut">${u.t}</div></div>`).join('')}</div></div>
+      ${tag(c.internal)}${src(c)}</div>`,
+    beats: [beat('plan', 'gw.n', {}, { n: 1 }), beat('kullanim', 'gw.n', {}, { n: 2 })]
+  });
+  U.init['gw.n'] = root => { gs($$(root, '.gw-h,.gw-p'), { opacity: 0 }); gs($$(root, '.gw-badge,.gw-trl'), { opacity: 0 }); gs($$(root, '.gw-k'), { opacity: 0 }); };
   U.fx['gw.n'] = (root, r) => {
     const n = r.n, t = TL();
     if (n > 1) t.to($$(root, `.gw-h.g${n - 1},.q${n - 1}`), { opacity: 0, y: -26, duration: .5, ease: 'power2.in' }, 0);
     t.set($$(root, `.gw-h.g${n},.q${n}`), { opacity: 1, y: 0 }, .45).fromTo($(root, `.gw-h.g${n}`), { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, .45);
-    if (n === 1) t.to($$(root, '.gw-ax,.gw-ay'), { opacity: 1, duration: .5 }, .6).to($$(root, '.gw-bar'), { scaleY: 1, duration: .9, ease: 'cinema', stagger: .1 }, .7).fromTo($$(root, '.gw-k'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, stagger: .2, ease: 'cinema' }, 1.2).to($(root, '.gw-badge'), { opacity: 1, duration: .6 }, 1.9);
+    if (n === 1) t.fromTo($$(root, '.gw-k'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, stagger: .25, ease: 'cinema' }, .9).fromTo($(root, '.gw-trl'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, 1.9).to($(root, '.gw-badge'), { opacity: 1, duration: .6 }, 2.4);
     if (n === 2) t.fromTo($$(root, '.gw-u'), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: .8, ease: 'cinema', stagger: .15 }, .8);
     return t;
   };
@@ -291,13 +288,23 @@
 
   /* ---------------- 11) KAPANIŞ ---------------- */
   C.closing = c => ({
-    html: `<div class="sc cl"><div class="cl-glow"></div><img class="cl-logo" data-shared="logo" src="assets/sef-logo.png" alt="ŞEF"><div class="cl-h">${c.title}</div>
-      <div class="cl-thx"><div class="cl-t">${c.thanks}</div><div class="cl-s">${c.slogan}</div>${c.url ? `<div class="cl-link">${c.qr ? `<img class="cl-qr" src="${c.qr}" alt="QR">` : ''}<div class="cl-u">${c.url}</div></div>` : ''}</div></div>`,
+    html: `<div class="sc cl${c.videoSrc ? ' wv' : ''}"><div class="cl-glow"></div><img class="cl-logo" data-shared="logo" src="assets/sef-logo.png" alt="ŞEF"><div class="cl-h">${c.title}</div>
+      <div class="cl-thx"><div class="cl-t">${c.thanks}</div><div class="cl-s">${c.slogan}</div>${c.url ? `<div class="cl-link">${c.qr ? `<img class="cl-qr" src="${c.qr}" alt="QR">` : ''}<div class="cl-u">${c.url}</div></div>` : ''}</div>
+      ${c.videoSrc ? `<div class="cl-phone"><div class="dm-screen"><video src="${c.videoSrc}" ${c.poster ? `poster="${c.poster}"` : ''} playsinline preload="auto"></video></div></div>` : ''}</div>`,
     beats: [beat('title', 'cl.title'), beat('thanks', 'cl.thanks')]
   });
-  U.init['cl.title'] = root => { gs($(root, '.cl-glow'), { xPercent: -50, yPercent: -50, opacity: 0 }); gs($$(root, '.cl-h,.cl-thx'), { opacity: 0 }); };
+  U.init['cl.title'] = root => { gs($(root, '.cl-glow'), { xPercent: -50, yPercent: -50, opacity: 0 }); gs($$(root, '.cl-h,.cl-thx,.cl-phone'), { opacity: 0 }); };
   U.fx['cl.title'] = root => TL().fromTo($(root, '.cl-glow'), { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: 1.8, ease: 'power2.out' }, 0).fromTo($(root, '.cl-h'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.2, ease: 'cinema' }, .2);
-  U.fx['cl.thanks'] = root => TL().to($$(root, '.cl-h'), { opacity: 0, y: -30, duration: .6, ease: 'power2.in' }, 0).fromTo($(root, '.cl-thx'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, .5);
+  U.fx['cl.thanks'] = root => {
+    const t = TL(), v = $(root, 'video');
+    t.to($$(root, '.cl-h'), { opacity: 0, y: -30, duration: .6, ease: 'power2.in' }, 0).fromTo($(root, '.cl-thx'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, .5);
+    if (v) {
+      t.to($(root, '.cl-logo'), { x: -410, duration: 1, ease: 'power3.inOut' }, .3).to($(root, '.cl-glow'), { x: -300, duration: 1 }, .3)
+        .fromTo($(root, '.cl-phone'), { opacity: 0, y: 70, rotate: 3 }, { opacity: 1, y: 0, rotate: 0, duration: 1.3, ease: 'cinema' }, .5)
+        .call(() => { v.currentTime = 0; v.muted = false; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => 0); }); }, null, 1.4);
+    }
+    return t;
+  };
 
   /* ---------------- EK: yoğun metin/tablo sayfası ---------------- */
   C.appendix = c => ({
