@@ -251,13 +251,17 @@
 
   /* ---------------- 8) TEKNOLOJİ ---------------- */
   C.tech = c => ({
-    html: `<div class="sc tc">${logo()}<h1 class="stitle tc-h">${c.title}</h1>
-      <div class="tc-stack">${c.layers.map((l, i) => `<div class="tc-l l${i}"><div class="tc-n">${l.n}</div><div class="tc-m"><div class="tc-t">${l.t}</div><div class="tc-d">${l.d}</div></div></div>`).join('')}</div>
+    html: `<div class="sc ag">${logo()}<div class="ag-k">${c.kicker}</div><h1 class="stitle ag-h">${c.title}</h1>
+      <div class="ag-card"><div class="ag-ck">${c.card.k}</div><div class="ag-big">${c.card.v}</div><div class="ag-cl">${c.card.l}</div><div class="ag-cs">${c.card.s}</div><div class="ag-cok">${c.card.ok}</div></div>
+      <div class="ag-list"><div class="ag-lh">${c.listH}</div>${c.items.map((x, i) => `<div class="ag-i"><div class="ag-n">${i + 1}</div><div class="ag-t">${x.t}</div>${x.badge ? `<div class="ag-b">${x.badge}</div>` : ''}</div>`).join('')}</div>
       ${tag(c.internal)}${src(c)}</div>`,
-    beats: [beat('katman', 'tc.layers', { trigger: 'auto', afterSec: .4 })]
+    beats: [beat('arge', 'tc.layers', { trigger: 'auto', afterSec: .4 })]
   });
-  U.init['tc.layers'] = root => { gs($$(root, '.tc-l'), { opacity: 0 }); };
-  U.fx['tc.layers'] = root => TL().fromTo($$(root, '.tc-l'), { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 1.0, ease: 'cinema', stagger: .4 }, 0);
+  U.init['tc.layers'] = root => { gs($$(root, '.ag-k,.ag-h,.ag-card,.ag-lh,.ag-i'), { opacity: 0 }); };
+  U.fx['tc.layers'] = root => TL().fromTo($$(root, '.ag-k,.ag-h'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema', stagger: .1 }, 0)
+    .fromTo($(root, '.ag-card'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, .4)
+    .to($(root, '.ag-lh'), { opacity: 1, duration: .6 }, .9)
+    .fromTo($$(root, '.ag-i'), { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .8, ease: 'cinema', stagger: .3 }, 1.1);
 
   /* ---------------- 9) BÜYÜME + FİNANS + YATIRIM ---------------- */
   C.growth = c => ({
