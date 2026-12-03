@@ -8,7 +8,7 @@
   const stage = $('#stage'), layer = $('#scenes'), over = $('#overlay'), hud = $('#hud');
   let K = 1;
   const fit = () => { K = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${K})`; };
-  addEventListener('resize', fit); fit();
+  addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); fit();
 
   const fmt = (v, dec) => v.toLocaleString('tr-TR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const resolve = st => { const b = PR.presets[st.p]; if (!b) throw new Error('preset yok: ' + st.p); return { ...b, ...(st.o || {}) }; };
@@ -148,7 +148,14 @@
     else if (k === 'v' || k === 'V') { const v = els[s].querySelector('video'); if (v) v.paused ? v.play() : v.pause(); }
     else if (k === 'b' || k === 'B') { const v = els[s].querySelector('video'); if (v) { v.currentTime = 0; v.play(); } }
   });
-  addEventListener('click', e => { if (!hud.contains(e.target)) next(); });
+  let ps = null;
+  addEventListener('pointerdown', e => { ps = hud.contains(e.target) ? null : { x: e.clientX, y: e.clientY }; });
+  addEventListener('pointercancel', () => { ps = null; });
+  addEventListener('pointerup', e => {
+    if (!ps) return; const dx = e.clientX - ps.x, dy = e.clientY - ps.y; ps = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) dx < 0 ? next() : prev();
+    else if (Math.abs(dx) < 24 && Math.abs(dy) < 24) next();
+  });
 
   const start = () => {
     const h = new URLSearchParams(location.hash.slice(1)); let si = 0;
