@@ -103,10 +103,12 @@
       <div class="pb-pains">${[['p-pr', c.producer, PV_HOME], ['p-cs', c.consumer, PV_USER]].map(([k, g, ico]) => `<div class="pn ${k}"><div class="pv-top"><div class="pv-c">${ico}</div><div class="pn-h">${g.h}</div></div>${g.items.map(x => `<div class="pn-i"><i></i>${x}</div>`).join('')}</div>`).join('')}
         <svg class="pv-link" viewBox="0 0 1920 1080"><path class="pv-a" d="M730,182 L905,182"/><path class="pv-b" d="M1190,182 L1015,182"/><g class="pv-x"><circle cx="960" cy="182" r="32"/><path d="M947,169 L973,195 M973,169 L947,195"/></g></svg></div>
       <div class="pb-now"><div class="nw-h">${c.now.h}</div><div class="nw-row">${c.now.items.map((x, i) => `<div class="nw-c nw${i}"><div class="nw-ic">${PV_NW[i]}</div><div class="nw-t">${x}</div></div>`).join('')}</div><div class="nw-dot">?</div></div>
-      <div class="pb-close">${c.close}</div>${src(c)}</div>`,
-    beats: [{ id: 'uretim', trigger: 'auto', afterSec: 0.4, steps: [step('pb.prod')] }, beat('talep', 'pb.cons'), beat('organize', 'pb.mess'), beat('pains', 'pb.pains'), beat('simdi', 'pb.now')]
+      <div class="pb-close">${c.close}</div>
+      ${c.evidence ? `<div class="pb-ev"><div class="ev-k">${c.evidence.label}</div><div class="ev-row">${c.evidence.imgs.map(i => `<div class="ev-c"><img src="${i}" alt=""></div>`).join('')}</div><div class="ev-n">${c.evidence.note}</div></div>` : ''}${src(c)}</div>`,
+    beats: [{ id: 'uretim', trigger: 'auto', afterSec: 0.4, steps: [step('pb.prod')] }, beat('talep', 'pb.cons'), beat('organize', 'pb.mess'), beat('pains', 'pb.pains'), beat('simdi', 'pb.now'),
+      ...(c.evidence ? [beat('ulasim', 'pb.end')] : [])]
   });
-  U.init['pb.prod'] = root => { netInit(root); gs($$(root, '.pb-l,.pn,.pb-now,.pb-close,.pv-link,.nw-h,.nw-c,.nw-dot'), { opacity: 0 }); $$(root, '.pv-a,.pv-b').forEach(e => { e.style.strokeDasharray = 175; e.style.strokeDashoffset = 175; }); };
+  U.init['pb.prod'] = root => { netInit(root); gs($$(root, '.pb-l,.pn,.pb-now,.pb-close,.pv-link,.nw-h,.nw-c,.nw-dot,.pb-ev'), { opacity: 0 }); $$(root, '.pv-a,.pv-b').forEach(e => { e.style.strokeDasharray = 175; e.style.strokeDashoffset = 175; }); };
   U.fx['pb.prod'] = root => TL().fromTo($(root, '.pb-l.l1'), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, 0)
     .to($$(root, '.nd.p'), { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.6)', stagger: .12 }, .2);
   U.fx['pb.cons'] = root => TL().fromTo($(root, '.pb-l.l2'), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, 0)
@@ -141,8 +143,26 @@
       .fromTo(cs, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .7, ease: 'cinema', stagger: .15 }, .4)
       .set(d, { opacity: 1, x: 100, y: 640 }, 1.1);
     hop(cs[0], 1.2); hop(cs[2], 1.75); hop(cs[1], 2.3);
-    t.to(d, { opacity: 0, scale: .4, duration: .4 }, 2.9)
-      .fromTo($(root, '.pb-close'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, 3.1);
+    t.to(d, { opacity: 0, scale: .4, duration: .4 }, 2.9);
+    if ($(root, '.pb-ev')) evIn(root, t, 3.2);
+    else t.fromTo($(root, '.pb-close'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, 3.1);
+    return t;
+  };
+  const evIn = (root, t, T) => {
+    const cs = $$(root, '.ev-c');
+    t.to($(root, '.pb-pains'), { opacity: 0, y: -30, duration: .6, ease: 'power2.in' }, T)
+      .to($$(root, '.nw-c:not(.nw1)'), { opacity: .35, duration: .6 }, T)
+      .set($(root, '.pb-ev'), { opacity: 1 }, T + .3)
+      .fromTo($(root, '.ev-k'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .7, ease: 'cinema' }, T + .4)
+      .fromTo(cs, { opacity: 0, y: 70, rotate: (i) => (i - 1.5) * 2.2, scale: .94 }, { opacity: 1, y: 0, rotate: (i) => (i - 1.5) * 1.2, scale: 1, duration: 1.0, ease: 'cinema', stagger: .22 }, T + .6)
+      .to(cs, { scale: 1.035, duration: 4, ease: 'sine.inOut', stagger: .1 }, T + 1.8)
+      .fromTo($(root, '.ev-n'), { opacity: 0 }, { opacity: 1, duration: .7 }, T + 1.8);
+  };
+  U.fx['pb.end'] = root => {
+    const t = TL();
+    t.to([$(root, '.pb-ev'), $(root, '.pb-now')], { y: -260, opacity: 0, duration: .9, ease: 'power2.in' }, 0)
+      .set($(root, '.pb-close'), { top: 440, width: 1500, fontSize: 68, fontWeight: 600, color: '#f1f1f1', lineHeight: 1.15 }, .6)
+      .fromTo($(root, '.pb-close'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1, ease: 'cinema' }, .7);
     return t;
   };
   ['pb.prod', 'pb.cons', 'pb.mess', 'pb.pains', 'pb.now'].forEach(k => { const f = U.fx[k]; U.fx[k] = root => f(root).timeScale(1.7); });
@@ -160,11 +180,12 @@
         ${[-160, -132, -104, -76, -48, -20].map((d, i) => { const r = d * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), x1 = 280 + 214 * c, y1 = 360 + 214 * n, x2 = 280 + 158 * c, y2 = 360 + 158 * n, k = i % 2 ? 26 : -26; return `<g class="wv-h wv-h${i}" transform="translate(${280 + 255 * c},${360 + 255 * n})"><path d="M-24,6 L0,-22 L24,6 V30 H-24 Z M-7,30 V14 H7 V30"/><rect class="wv-win" x="-7" y="14" width="14" height="16" rx="2"/></g><path class="wv-t wv-t${i}" d="M${x1},${y1} Q${(x1 + x2) / 2 - n * k},${(y1 + y2) / 2 + c * k} ${x2},${y2}"/><circle class="wv-p wv-p${i}" r="7" cx="${x1}" cy="${y1}"/>`; }).join('')}
         <g class="wv-tul"><path class="wv-stem" d="M280,420 V458"/><path class="wv-pt wv-pt0" d="M280,422 C236,414 224,368 232,328 C262,340 278,378 280,422 Z"/><path class="wv-pt wv-pt1" d="M280,422 C324,414 336,368 328,328 C298,340 282,378 280,422 Z"/><path class="wv-pt wv-pt2" d="M280,424 C250,388 248,336 280,292 C312,336 310,388 280,424 Z"/></g>
         <circle class="wv-w wv-w0" cx="280" cy="360" r="150"/><circle class="wv-w wv-w1" cx="280" cy="360" r="150"/></svg></div>
+      ${c.t4.stats ? `<div class="sl-w"><div class="sl-wi"><b>${c.t4.stats.a.v}</b><span>${c.t4.stats.a.l}</span></div><div class="sl-wi r"><b>${c.t4.stats.b.v}</b><span>${c.t4.stats.b.l}</span></div><div class="sl-wl">${c.t4.stats.line}</div></div>` : ''}
       <div class="fl5"><svg class="fl5-line" viewBox="0 0 80 700"><path d="M40 50V640"/></svg>${c.t4.steps.map((s, i) => `<div class="fl-i${i === c.t4.steps.length - 1 ? ' last' : ''}" style="top:${i * 118}px"><div class="fl-ic">${ic(s.icon)}</div><div class="fl-tx">${s.label}</div></div>`).join('')}</div>
-      <div class="sl-note">${c.note || ''}</div>${src(c)}</div>`,
+      <div class="sl-note">${c.note || ''}</div>${c.t3.note ? `<div class="sl-note sl-n3">${c.t3.note}</div>` : ''}${src(c)}</div>`,
     beats: [beat('title', 'sl.title', { trigger: 'auto', afterSec: .4 }), beat('trust', 'sl.trust'), beat('local', 'sl.local'), beat('women', 'sl.women')]
   });
-  U.init['sl.title'] = root => { netInit(root, false); gs($$(root, '.sl-t'), { opacity: 0 }); gs($$(root, '.fl5,.cyc,.sl-note'), { opacity: 0 }); gs($$(root, '.wx'), { opacity: 0 }); gs($$(root, '.wv-h,.wv-t,.wv-p,.wv-w,.wv-win,.wv-pt,.wv-stem,.wv-halo,.wv-rim'), { opacity: 0 }); gs($$(root, '.sl .t4 .hl'), { color: '#f1f1f1' }); gs($(root, '.wv-fill'), { opacity: .08 }); gs($$(root, '.nd'), { opacity: .22 }); gs($$(root, '.fl-i,.cy-i'), { opacity: 0 }); };
+  U.init['sl.title'] = root => { netInit(root, false); gs($$(root, '.sl-t'), { opacity: 0 }); gs($$(root, '.sl-w'), { opacity: 0 }); gs($$(root, '.fl5,.cyc,.sl-note'), { opacity: 0 }); gs($$(root, '.wx'), { opacity: 0 }); gs($$(root, '.wv-h,.wv-t,.wv-p,.wv-w,.wv-win,.wv-pt,.wv-stem,.wv-halo,.wv-rim'), { opacity: 0 }); gs($$(root, '.sl .t4 .hl'), { color: '#f1f1f1' }); gs($(root, '.wv-fill'), { opacity: .08 }); gs($$(root, '.nd'), { opacity: .22 }); gs($$(root, '.fl-i,.cy-i'), { opacity: 0 }); };
   U.fx['sl.title'] = root => TL().fromTo($(root, '.t1'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1, ease: 'cinema' }, 0).fromTo($$(root, '.sl-sub span'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .7, stagger: .18 }, .9);
   U.fx['sl.trust'] = root => {
     const t = TL(), keep = new Set(['p0', ...[...Array(16).keys()].map(i => 'c' + i)]);
@@ -184,12 +205,14 @@
       .to($$(root, '.nd'), { opacity: 1, scale: 1, duration: .6 }, 0)
       .add(moveNodes(root, 'local', { dur: 1.9 }), .3)
       .to($$(root, '.u-cl'), { opacity: 1, scale: 1, duration: .9, ease: 'cinema', stagger: .15 }, 1.6)
-      .to($$(root, '.lk.g-local'), { opacity: .55, duration: .7, stagger: .02 }, 1.8);
+      .to($$(root, '.lk.g-local'), { opacity: .55, duration: .7, stagger: .02 }, 1.8)
+      .fromTo($$(root, '.sl-n3'), { opacity: 0 }, { opacity: 1, duration: .7 }, 2.4);
     return t;
   };
   U.fx['sl.women'] = root => {
     const t = TL();
     t.add(swap(root, '.t3', '.t4'), 0)
+      .to($$(root, '.sl-n3'), { opacity: 0, duration: .3 }, 0)
       .to($$(root, '.nd,.lk,.u-cl'), { opacity: 0, duration: .8 }, 0)
       .set($(root, '.fl5'), { opacity: 1 }, .3)
       .fromTo($(root, '.fl5-line path'), { drawSVG: '0%' }, { drawSVG: '100%', duration: 2.3, ease: 'power1.inOut' }, .5)
@@ -218,6 +241,7 @@
       .to(fill, { opacity: .85, duration: .9 }, B + .6)
       .to(hl, { color: '#ff4b59', duration: 1.1, ease: 'power2.out' }, B + .8)
       .to(halo, { scale: 1.06, svgOrigin: '280 360', duration: 1.2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, B + 1.6);
+    t.fromTo($$(root, '.sl-w'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.0, ease: 'cinema' }, B + 1.2);
     ws.forEach((w, i) => t.fromTo(w, { opacity: .9, attr: { r: 150 } }, { opacity: 0, attr: { r: 330 }, duration: 1.7, ease: 'power2.out' }, B + .6 + i * .5));
     return t;
   };
@@ -243,27 +267,46 @@
   };
 
   /* ---------------- 5) PAZAR ---------------- */
-  C.market = c => ({
-    html: `<div class="sc mk">${logo()}
+  C.market = c => {
+    const p2 = c.p2.chart
+      ? `<div class="mk-p p2"><div class="pz-chart"><div class="pz-ct">${c.p2.chart.title}</div>
+          <div class="pz-bw">${c.p2.chart.bars.map(b => `<div class="pz-b"><div class="pz-bv">${b.v.toLocaleString('tr-TR')}</div><div class="pz-bc" style="--h:${Math.round(b.v / Math.max(...c.p2.chart.bars.map(x => x.v)) * 250)}px"></div><div class="pz-by">${b.y}</div></div>`).join('')}</div>
+          <div class="pz-cg"><b>${c.p2.chart.big}</b><span>${c.p2.chart.sub}</span></div>
+          <div class="pz-hl">${c.p2.health}</div></div>
+        <div class="pz-rows"><div class="pz-ln"></div>${c.p2.rows.map((r, i) => `<div class="pz-r${i === c.p2.rows.length - 1 ? ' som' : ''}"><div class="pz-rt"><span class="pz-tg">${r.tag}</span><span class="pz-v">${r.v}</span></div><div class="pz-n">${r.n}</div><div class="pz-f">${r.f}</div></div>`).join('')}<div class="pz-as">${c.p2.assume}</div></div></div>`
+      : `<div class="mk-p p2"><div class="mk-rings">${c.p2.rings.map((r, i) => `<div class="mk-ring r${i}" style="--d:${640 - i * 210}px"><span>${r.name}</span></div>`).join('')}</div>
+        <div class="mk-calc">${c.p2.rows.map((r, i) => `<div class="mk-c c${i}"><div class="mk-cv">${r.v}</div><div class="mk-cn">${r.n}</div><div class="mk-cf">${r.f}</div></div>`).join('')}</div></div>`;
+    const sp = c.p1.split ? `<div class="mk-sp"><div class="mk-spt">${c.p1.split.title}</div><div class="mk-spb"><div class="a" style="flex:${c.p1.split.a.v}"></div><div class="b" style="flex:${c.p1.split.b.v}"></div></div><div class="mk-spr"><div class="a" style="flex:${c.p1.split.a.v}"><b>${c.p1.split.a.t}</b><span>${c.p1.split.a.l}</span></div><div class="b" style="flex:${c.p1.split.b.v}"><b>${c.p1.split.b.t}</b><span>${c.p1.split.b.l}</span></div></div></div>` : '';
+    return {
+      html: `<div class="sc mk">${logo()}
       <h1 class="stitle mk-h h1">${c.h1}</h1><h1 class="stitle mk-h h2">${c.h2}</h1>
       <div class="mk-p p1"><div class="mk-hero"><div class="mk-big u-cnt" data-value="${c.p1.value}"></div><div class="mk-bl">${c.p1.label}</div></div>
-        <div class="mk-side">${c.p1.stats.map(s => `<div class="mk-s"><div class="mk-sv">${s.numeric ? `<span class="u-cnt" data-value="${s.value}"></span>` : s.value}</div><div class="mk-sl">${s.label}</div></div>`).join('')}</div>
+        <div class="mk-side">${c.p1.stats.map(s => `<div class="mk-s"><div class="mk-sv">${s.numeric ? `<span class="u-cnt" data-value="${s.value}"></span>` : s.value}</div><div class="mk-sl">${s.label}</div></div>`).join('')}${sp}</div>
         <div class="mk-tl">${c.p1.timeline.map(x => `<div class="mk-tp"><b>${x.d}</b><span>${x.t}</span></div>`).join('')}</div>
         ${c.p1.ref ? `<div class="mk-ref">${c.p1.ref}</div>` : ''}</div>
-      <div class="mk-p p2"><div class="mk-rings">${c.p2.rings.map((r, i) => `<div class="mk-ring r${i}" style="--d:${640 - i * 210}px"><span>${r.name}</span></div>`).join('')}</div>
-        <div class="mk-calc">${c.p2.rows.map((r, i) => `<div class="mk-c c${i}"><div class="mk-cv">${r.v}</div><div class="mk-cn">${r.n}</div><div class="mk-cf">${r.f}</div></div>`).join('')}</div></div>
+      ${p2}
       ${tag(c.internal)}${src(c)}</div>`,
-    beats: [
-      { id: 'uretici', trigger: 'auto', afterSec: .4, steps: [step('mk.p', 0, { n: 1 }), { p: 'counter', t: '.p1 .u-cnt', at: .9, o: { duration: 1.6, stagger: .2 } }] },
-      beat('pazar', 'mk.p', {}, { n: 2 })]
-  });
+      beats: [
+        { id: 'uretici', trigger: 'auto', afterSec: .4, steps: [step('mk.p', 0, { n: 1 }), { p: 'counter', t: '.p1 .u-cnt', at: .9, o: { duration: 1.6, stagger: .2 } }] },
+        beat('pazar', 'mk.p', {}, { n: 2 })]
+    };
+  };
   U.init['mk.p'] = root => { gs($$(root, '.mk-h,.mk-p'), { opacity: 0 }); };
   U.fx['mk.p'] = (root, r) => {
     const n = r.n, t = TL(), pv = n - 1;
     if (pv) t.to($$(root, `.mk-h.h${pv},.p${pv}`), { opacity: 0, y: -26, duration: .5, ease: 'power2.in' }, 0);
     t.set($$(root, `.mk-h.h${n},.p${n}`), { opacity: 1, y: 0 }, .45).fromTo($(root, `.mk-h.h${n}`), { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'cinema' }, .45);
     t.fromTo($$(root, `.p${n} > *`), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema', stagger: .18 }, .7);
-    if (n === 2) { gs($$(root, '.mk-ring'), { opacity: 0, scale: .9 }); t.to($$(root, '.mk-ring'), { opacity: 1, scale: 1, duration: .9, ease: 'cinema', stagger: .4 }, .7).fromTo($$(root, '.mk-c'), { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .8, ease: 'cinema', stagger: .5 }, 1.0); }
+    if (n === 1 && $(root, '.mk-spb')) t.fromTo($$(root, '.mk-spb > div'), { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'cinema', transformOrigin: '0 50%', stagger: .15 }, 1.6).fromTo($$(root, '.mk-spr > div'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .7, ease: 'cinema', stagger: .15 }, 2.0);
+    if (n === 2 && $(root, '.pz-chart')) {
+      t.fromTo($$(root, '.pz-bc'), { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'cinema', stagger: .22, transformOrigin: '50% 100%' }, 1.0)
+        .fromTo($$(root, '.pz-bv'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5, stagger: .22 }, 1.5)
+        .fromTo($(root, '.pz-cg'), { opacity: 0, scale: .9, transformOrigin: '0 50%' }, { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.6)' }, 2.5)
+        .fromTo($(root, '.pz-ln'), { scaleY: 0 }, { scaleY: 1, duration: 1.8, ease: 'power2.inOut', transformOrigin: '50% 0' }, 1.6)
+        .fromTo($$(root, '.pz-r'), { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .8, ease: 'cinema', stagger: .7 }, 2.0)
+        .fromTo($(root, '.pz-hl'), { opacity: 0 }, { opacity: 1, duration: .8 }, 3.4)
+        .fromTo($(root, '.pz-as'), { opacity: 0 }, { opacity: 1, duration: .8 }, 4.4);
+    } else if (n === 2) { gs($$(root, '.mk-ring'), { opacity: 0, scale: .9 }); t.to($$(root, '.mk-ring'), { opacity: 1, scale: 1, duration: .9, ease: 'cinema', stagger: .4 }, .7).fromTo($$(root, '.mk-c'), { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .8, ease: 'cinema', stagger: .5 }, 1.0); }
     return t;
   };
 
@@ -394,7 +437,7 @@
   /* ---------------- 10) MENTÖRLER ---------------- */
   C.mentors = c => ({
     html: `<div class="sc mt">${logo()}<h1 class="stitle mt-h">${c.title}</h1>
-      <div class="mt-row">${c.people.map(p => `<div class="mt-p"><div class="mt-ph">${p.portrait ? `<img src="${p.portrait}" alt="${p.name}">` : `<b>${p.init}</b>`}</div><div class="mt-tx"><div class="mt-n">${p.name}</div><div class="mt-r">${p.role}</div><div class="mt-x">${p.expertise}</div><ul>${p.facts.map(f => `<li>${f}</li>`).join('')}</ul></div></div>`).join('')}</div>
+      <div class="mt-row${c.people.length > 3 ? ' n4' : c.people.length > 2 ? ' n3' : ''}">${c.people.map(p => `<div class="mt-p"><div class="mt-ph">${p.portrait ? `<img src="${p.portrait}" alt="${p.name}">` : `<b>${p.init}</b>`}</div><div class="mt-tx"><div class="mt-n">${p.name}</div><div class="mt-r">${p.role}</div><div class="mt-x">${p.expertise}</div><ul>${p.facts.map(f => `<li>${f}</li>`).join('')}</ul></div></div>`).join('')}</div>
       <div class="mt-note">${c.note}</div>${tag(c.internal)}${src(c)}</div>`,
     beats: [beat('in', 'mt.in', { trigger: 'auto', afterSec: .4 })]
   });
