@@ -95,15 +95,18 @@
   U.fx['pro.focus'] = (root, r) => { const t = TL(); $$(root, '.tm-p').forEach((p, i) => t.to(p, { scale: i === r.i ? 1.06 : 1, opacity: i === r.i ? 1 : .45, duration: .6, ease: 'power2.out' }, 0)); return t; };
 
   /* ---------------- 2) PROBLEM ---------------- */
+  const PV_HOME = '<svg viewBox="0 0 64 64"><path d="M8 30 L32 9 L56 30 M14 26 V54 H50 V26 M26 54 V38 H38 V54"/></svg>', PV_USER = '<svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="11"/><path d="M10 56 C10 40 54 40 54 56"/></svg>';
+  const PV_NW = ['<svg viewBox="0 0 64 64"><circle cx="22" cy="24" r="9"/><circle cx="44" cy="26" r="7"/><path d="M6 54 C6 38 38 38 38 54 M38 52 C40 42 58 42 58 52"/></svg>', '<svg viewBox="0 0 64 64"><rect x="9" y="9" width="46" height="46" rx="14"/><circle cx="32" cy="32" r="11"/><circle cx="46" cy="18" r="2.5"/></svg>', '<svg viewBox="0 0 64 64"><path d="M32 8 C18 8 8 18 8 31 C8 37 10 42 13 46 L9 57 L21 53 C24 55 28 56 32 56 C46 56 56 45 56 31 C56 18 46 8 32 8 Z"/><path d="M23 24 C23 34 31 42 41 42 L43 37 L37 34 L34 37 C30 35 28 33 27 29 L30 26 L27 20 Z"/></svg>'];
   C.problem = c => ({
     html: `<div class="sc pb">${netHTML('scatter')}${logo()}
       <div class="pb-text">${c.lines.map((l, i) => `<div class="pb-l l${i + 1}${i === 2 ? ' em' : ''}">${l}</div>`).join('')}</div>
-      <div class="pb-pains"><div class="pn p-pr"><div class="pn-h">${c.producer.h}</div>${c.producer.items.map(x => `<div class="pn-i">${x}</div>`).join('')}</div><div class="pn p-cs"><div class="pn-h">${c.consumer.h}</div>${c.consumer.items.map(x => `<div class="pn-i">${x}</div>`).join('')}</div></div>
-      <div class="pb-now"><div class="pn-h">${c.now.h}</div>${c.now.items.map(x => `<div class="pn-i">${x}</div>`).join('')}</div>
+      <div class="pb-pains">${[['p-pr', c.producer, PV_HOME], ['p-cs', c.consumer, PV_USER]].map(([k, g, ico]) => `<div class="pn ${k}"><div class="pv-top"><div class="pv-c">${ico}</div><div class="pn-h">${g.h}</div></div>${g.items.map(x => `<div class="pn-i"><i></i>${x}</div>`).join('')}</div>`).join('')}
+        <svg class="pv-link" viewBox="0 0 1920 1080"><path class="pv-a" d="M730,182 L905,182"/><path class="pv-b" d="M1190,182 L1015,182"/><g class="pv-x"><circle cx="960" cy="182" r="32"/><path d="M947,169 L973,195 M973,169 L947,195"/></g></svg></div>
+      <div class="pb-now"><div class="nw-h">${c.now.h}</div><div class="nw-row">${c.now.items.map((x, i) => `<div class="nw-c nw${i}"><div class="nw-ic">${PV_NW[i]}</div><div class="nw-t">${x}</div></div>`).join('')}</div><div class="nw-dot">?</div></div>
       <div class="pb-close">${c.close}</div>${src(c)}</div>`,
-    beats: [{ id: 'uretim', trigger: 'auto', afterSec: 0.4, steps: [step('pb.prod')] }, beat('talep', 'pb.cons'), beat('organize', 'pb.mess'), beat('pains', 'pb.pains'), beat('bugun', 'pb.now'), beat('close', 'pb.close')]
+    beats: [{ id: 'uretim', trigger: 'auto', afterSec: 0.4, steps: [step('pb.prod')] }, beat('talep', 'pb.cons'), beat('organize', 'pb.mess'), beat('pains', 'pb.pains'), beat('simdi', 'pb.now')]
   });
-  U.init['pb.prod'] = root => { netInit(root); gs($$(root, '.pb-l,.pn,.pb-now,.pb-close'), { opacity: 0 }); };
+  U.init['pb.prod'] = root => { netInit(root); gs($$(root, '.pb-l,.pn,.pb-now,.pb-close,.pv-link,.nw-h,.nw-c,.nw-dot'), { opacity: 0 }); $$(root, '.pv-a,.pv-b').forEach(e => { e.style.strokeDasharray = 175; e.style.strokeDashoffset = 175; }); };
   U.fx['pb.prod'] = root => TL().fromTo($(root, '.pb-l.l1'), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, 0)
     .to($$(root, '.nd.p'), { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.6)', stagger: .12 }, .2);
   U.fx['pb.cons'] = root => TL().fromTo($(root, '.pb-l.l2'), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, 0)
@@ -115,10 +118,34 @@
       .to($$(root, '.nd.c').filter(e => !linked.has(e.dataset.id)), { opacity: .28, duration: .9 }, 1.2);
     return t;
   };
-  U.fx['pb.pains'] = root => TL().to($$(root, '.pb-l'), { opacity: 0, y: -24, duration: .5, ease: 'power2.in', stagger: .06 }, 0)
-    .fromTo($$(root, '.pn'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema', stagger: .25 }, .5);
-  U.fx['pb.now'] = root => TL().to($$(root, '.pn'), { opacity: 0, y: -24, duration: .5, ease: 'power2.in' }, 0).fromTo($(root, '.pb-now'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, .5);
-  U.fx['pb.close'] = root => TL().to($$(root, '.pb-now'), { opacity: .35, duration: .6 }, 0).fromTo($(root, '.pb-close'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, .2);
+  U.fx['pb.pains'] = root => {
+    const t = TL();
+    t.to($$(root, '.pb-l'), { opacity: 0, y: -24, duration: .5, ease: 'power2.in', stagger: .06 }, 0).to($$(root, '.nd,.lk'), { opacity: 0, duration: .6 }, 0)
+      .fromTo($$(root, '.pn'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, ease: 'cinema', stagger: .2 }, .5)
+      .fromTo($$(root, '.pv-c'), { scale: 0 }, { scale: 1, duration: .7, ease: 'back.out(2)', stagger: .2 }, .6)
+      .set($(root, '.pv-link'), { opacity: 1 }, .9)
+      .fromTo($$(root, '.pv-a,.pv-b'), { strokeDashoffset: 175 }, { strokeDashoffset: 0, duration: .9, ease: 'power2.out' }, 1.0);
+    $$(root, '.p-pr .pn-i').forEach((e, i) => t.fromTo(e, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: .6, ease: 'cinema' }, 1.0 + i * .2));
+    $$(root, '.p-cs .pn-i').forEach((e, i) => t.fromTo(e, { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .6, ease: 'cinema' }, 1.1 + i * .2));
+    t.fromTo($(root, '.pv-x'), { opacity: 0, scale: .3, svgOrigin: '960 182' }, { opacity: 1, scale: 1, duration: .4 }, 1.9);
+    return t;
+  };
+  U.fx['pb.now'] = root => {
+    const t = TL(), cs = $$(root, '.nw-c'), d = $(root, '.nw-dot'), hop = (c, T) => {
+      const i = cs.indexOf(c);
+      t.to(d, { x: 150 + i * 560 + 500 - 44, y: 694, duration: .45, ease: 'power2.inOut' }, T)
+        .to(c, { borderColor: '#e42a38', duration: .3 }, T + .4);
+    };
+    t.set($(root, '.pb-now'), { opacity: 1 }, 0)
+      .fromTo($(root, '.nw-h'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'cinema' }, 0)
+      .fromTo(cs, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .7, ease: 'cinema', stagger: .15 }, .4)
+      .set(d, { opacity: 1, x: 100, y: 640 }, 1.1);
+    hop(cs[0], 1.2); hop(cs[2], 1.75); hop(cs[1], 2.3);
+    t.to(d, { opacity: 0, scale: .4, duration: .4 }, 2.9)
+      .fromTo($(root, '.pb-close'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, 3.1);
+    return t;
+  };
+  ['pb.prod', 'pb.cons', 'pb.mess', 'pb.pains', 'pb.now'].forEach(k => { const f = U.fx[k]; U.fx[k] = root => f(root).timeScale(1.7); });
 
   /* ---------------- 3) ÇÖZÜM ---------------- */
   C.solution = c => ({
@@ -126,12 +153,18 @@
       <div class="sl-t t1"><div class="kicker">${c.kicker}</div><h1 class="sl-h1">${c.title}</h1><div class="sl-sub">${c.words.map(w => `<span>${w}</span>`).join('')}</div></div>
       <div class="sl-t t2"><h2 class="sl-h2">${c.t2.h}</h2><div class="sl-p">${c.t2.sub}</div></div>
       <div class="sl-t t3"><h2 class="sl-h2">${c.t3.h}</h2><div class="sl-p">${c.t3.sub}</div></div>
-      <div class="sl-t t4"><div class="kicker">${c.t4.kicker}</div><h2 class="sl-h2">${c.t4.h}</h2></div>
+      <div class="sl-t t4"><div class="kicker">${c.t4.kicker}</div><h2 class="sl-h2">${c.t4.h.replace(/hak ettiği değeri/, '<span class="hl">$&</span>')}</h2></div>
+      <div class="wx"><svg viewBox="0 0 560 640"><defs><radialGradient id="wvg"><stop offset="0" stop-color="#ff5a66"/><stop offset="1" stop-color="#e42a38" stop-opacity=".25"/></radialGradient><radialGradient id="wvh"><stop offset="0" stop-color="#ff4b59" stop-opacity=".55"/><stop offset="1" stop-color="#e42a38" stop-opacity="0"/></radialGradient><linearGradient id="wvt" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e42a38"/><stop offset="1" stop-color="#ff8a93"/></linearGradient></defs>
+        <circle class="wv-halo" cx="280" cy="360" r="300" fill="url(#wvh)"/>
+        <circle class="wv-fill" cx="280" cy="360" r="146" fill="url(#wvg)"/><circle class="wv-rim" cx="280" cy="360" r="150"/><circle class="wv-in" cx="280" cy="360" r="104"/>
+        ${[-160, -132, -104, -76, -48, -20].map((d, i) => { const r = d * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), x1 = 280 + 214 * c, y1 = 360 + 214 * n, x2 = 280 + 158 * c, y2 = 360 + 158 * n, k = i % 2 ? 26 : -26; return `<g class="wv-h wv-h${i}" transform="translate(${280 + 255 * c},${360 + 255 * n})"><path d="M-24,6 L0,-22 L24,6 V30 H-24 Z M-7,30 V14 H7 V30"/><rect class="wv-win" x="-7" y="14" width="14" height="16" rx="2"/></g><path class="wv-t wv-t${i}" d="M${x1},${y1} Q${(x1 + x2) / 2 - n * k},${(y1 + y2) / 2 + c * k} ${x2},${y2}"/><circle class="wv-p wv-p${i}" r="7" cx="${x1}" cy="${y1}"/>`; }).join('')}
+        <g class="wv-tul"><path class="wv-stem" d="M280,420 V458"/><path class="wv-pt wv-pt0" d="M280,422 C236,414 224,368 232,328 C262,340 278,378 280,422 Z"/><path class="wv-pt wv-pt1" d="M280,422 C324,414 336,368 328,328 C298,340 282,378 280,422 Z"/><path class="wv-pt wv-pt2" d="M280,424 C250,388 248,336 280,292 C312,336 310,388 280,424 Z"/></g>
+        <circle class="wv-w wv-w0" cx="280" cy="360" r="150"/><circle class="wv-w wv-w1" cx="280" cy="360" r="150"/></svg></div>
       <div class="fl5"><svg class="fl5-line" viewBox="0 0 80 700"><path d="M40 50V640"/></svg>${c.t4.steps.map((s, i) => `<div class="fl-i${i === c.t4.steps.length - 1 ? ' last' : ''}" style="top:${i * 118}px"><div class="fl-ic">${ic(s.icon)}</div><div class="fl-tx">${s.label}</div></div>`).join('')}</div>
       <div class="sl-note">${c.note || ''}</div>${src(c)}</div>`,
     beats: [beat('title', 'sl.title', { trigger: 'auto', afterSec: .4 }), beat('trust', 'sl.trust'), beat('local', 'sl.local'), beat('women', 'sl.women')]
   });
-  U.init['sl.title'] = root => { netInit(root, false); gs($$(root, '.sl-t'), { opacity: 0 }); gs($$(root, '.fl5,.cyc,.sl-note'), { opacity: 0 }); gs($$(root, '.nd'), { opacity: .22 }); gs($$(root, '.fl-i,.cy-i'), { opacity: 0 }); };
+  U.init['sl.title'] = root => { netInit(root, false); gs($$(root, '.sl-t'), { opacity: 0 }); gs($$(root, '.fl5,.cyc,.sl-note'), { opacity: 0 }); gs($$(root, '.wx'), { opacity: 0 }); gs($$(root, '.wv-h,.wv-t,.wv-p,.wv-w,.wv-win,.wv-pt,.wv-stem,.wv-halo,.wv-rim'), { opacity: 0 }); gs($$(root, '.sl .t4 .hl'), { color: '#f1f1f1' }); gs($(root, '.wv-fill'), { opacity: .08 }); gs($$(root, '.nd'), { opacity: .22 }); gs($$(root, '.fl-i,.cy-i'), { opacity: 0 }); };
   U.fx['sl.title'] = root => TL().fromTo($(root, '.t1'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1, ease: 'cinema' }, 0).fromTo($$(root, '.sl-sub span'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .7, stagger: .18 }, .9);
   U.fx['sl.trust'] = root => {
     const t = TL(), keep = new Set(['p0', ...[...Array(16).keys()].map(i => 'c' + i)]);
@@ -161,8 +194,34 @@
       .set($(root, '.fl5'), { opacity: 1 }, .3)
       .fromTo($(root, '.fl5-line path'), { drawSVG: '0%' }, { drawSVG: '100%', duration: 2.3, ease: 'power1.inOut' }, .5)
       .fromTo($$(root, '.fl-i'), { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .8, ease: 'cinema', stagger: .38 }, .5);
+    const hs = $$(root, '.wv-h'), ts = $$(root, '.wv-t'), ps = $$(root, '.wv-p'), wins = $$(root, '.wv-win'), fill = $(root, '.wv-fill'), ws = $$(root, '.wv-w'), pts = $$(root, '.wv-pt'), stem = $(root, '.wv-stem'), halo = $(root, '.wv-halo'), hl = $(root, '.sl .t4 .hl');
+    t.set($(root, '.wx'), { opacity: 1 }, .6)
+      .fromTo($(root, '.wv-rim'), { opacity: 1, drawSVG: '0%' }, { drawSVG: '100%', duration: 1.2, ease: 'power2.inOut' }, .7);
+    hs.forEach((h, i) => {
+      const T = 1.0 + i * .55, p = ps[i], path = ts[i], len = path.getTotalLength(), o = { v: 0 };
+      t.fromTo(h, { opacity: 0, scale: .5, transformOrigin: '50% 100%' }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)' }, T)
+        .to(wins[i], { opacity: 1, duration: .5, ease: 'power2.out' }, T + .35)
+        .fromTo(path, { opacity: .85, drawSVG: '0%' }, { drawSVG: '100%', duration: .7, ease: 'power2.inOut' }, T + .5)
+        .set(p, { opacity: 1 }, T + .5)
+        .to(o, { v: 1, duration: .7, ease: 'power2.inOut', onUpdate: () => { const q = path.getPointAtLength(o.v * len); p.setAttribute('cx', q.x); p.setAttribute('cy', q.y); } }, T + .5)
+        .set(p, { opacity: 0 }, T + 1.2)
+        .to(fill, { opacity: .15 + (i + 1) * .1, duration: .5 }, T + 1.2)
+        .to(path, { opacity: .45, duration: .6 }, T + 1.3);
+    });
+    const B = 1.0 + 5 * .55 + 1.5;
+    t.to($(root, '.wv-rim'), { stroke: '#fff', duration: .8 }, B)
+      .to(halo, { opacity: 1, duration: 1.6, ease: 'power2.out' }, B)
+      .fromTo(pts, { opacity: 1, drawSVG: '0%' }, { drawSVG: '100%', duration: .9, ease: 'power2.inOut', stagger: .18 }, B + .1)
+      .fromTo(stem, { opacity: 1, drawSVG: '0%' }, { drawSVG: '100%', duration: .5, ease: 'power2.out' }, B + .05)
+      .to(pts, { fill: 'url(#wvt)', duration: .9, stagger: .12 }, B + .9)
+      .fromTo($(root, '.wv-tul'), { scale: .86, svgOrigin: '280 420' }, { scale: 1, duration: 1.3, ease: 'back.out(1.5)' }, B + .5)
+      .to(fill, { opacity: .85, duration: .9 }, B + .6)
+      .to(hl, { color: '#ff4b59', duration: 1.1, ease: 'power2.out' }, B + .8)
+      .to(halo, { scale: 1.06, svgOrigin: '280 360', duration: 1.2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, B + 1.6);
+    ws.forEach((w, i) => t.fromTo(w, { opacity: .9, attr: { r: 150 } }, { opacity: 0, attr: { r: 330 }, duration: 1.7, ease: 'power2.out' }, B + .6 + i * .5));
     return t;
   };
+  ['sl.trust', 'sl.local', 'sl.women'].forEach(k => { const f = U.fx[k]; U.fx[k] = root => f(root).timeScale(1.6); });
 
   /* ---------------- 4) DEMO ---------------- */
   C.demo = c => ({
@@ -238,7 +297,7 @@
   C.matrix = c => {
     const cell = v => { const k = v[0], n = v.slice(1); return `<div class="mx-c k${k}">${k === 'v' ? ic('check', 'mx-ic') : k === 'p' ? '<i class="mx-half"></i>' : k === 'a' ? '<i class="mx-ann"></i>' : '<b>?</b>'}${n ? `<small>${n}</small>` : ''}</div>`; };
     return {
-      html: `<div class="sc mx">${logo()}
+      html: `<div class="sc mx">${logo()}<h1 class="stitle mx-h">${c.title}</h1>
         <div class="mx-t" style="--n:${c.cols.length}"><div class="mx-r head"><div></div>${c.cols.map((x, i) => `<div class="mx-cell hd${i === 0 ? ' us' : ''}">${x}</div>`).join('')}</div>
         ${c.rows.map(r => `<div class="mx-r"><div class="mx-k">${r.k}</div>${r.v.map((v, i) => `<div class="mx-cell${i === 0 ? ' us' : ''}">${cell(v)}</div>`).join('')}</div>`).join('')}</div>
         <div class="mx-leg">${c.legend.map(l => `<span><i class="mxlg ${l.k}"></i>${l.t}</span>`).join('')}</div>
@@ -246,8 +305,8 @@
       beats: [beat('tablo', 'mx.table', { trigger: 'auto', afterSec: .4 })]
     };
   };
-  U.init['mx.table'] = root => { gs($$(root, '.mx-r,.mx-leg,.mx-g'), { opacity: 0 }); };
-  U.fx['mx.table'] = root => TL().fromTo($$(root, '.mx-r'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .7, ease: 'cinema', stagger: .1 }, 0).to($(root, '.mx-leg'), { opacity: 1, duration: .6 }, .9).to($(root, '.mx-g'), { opacity: 1, duration: .8 }, 1.2);
+  U.init['mx.table'] = root => { gs($$(root, '.mx-h,.mx-r,.mx-leg,.mx-g'), { opacity: 0 }); };
+  U.fx['mx.table'] = root => TL().fromTo($(root, '.mx-h'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, 0).fromTo($$(root, '.mx-r'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .7, ease: 'cinema', stagger: .1 }, 0).to($(root, '.mx-leg'), { opacity: 1, duration: .6 }, .9).to($(root, '.mx-g'), { opacity: 1, duration: .8 }, 1.2);
 
   /* ---------------- 8) TEKNOLOJİ ---------------- */
   C.tech = c => ({
@@ -266,20 +325,69 @@
   /* ---------------- 9) BÜYÜME + FİNANS + YATIRIM ---------------- */
   C.growth = c => ({
     html: `<div class="sc gw">${logo()}<h1 class="stitle gw-h g1">${c.h1}</h1><h1 class="stitle gw-h g2">${c.h3}</h1>
-      <div class="gw-p q1"><div class="gw-fk">${c.kpis.map(k => `<div class="gw-k"><div class="gw-kv">${k.v}</div><div class="gw-kl">${k.l}</div></div>`).join('')}</div>
-        <div class="gw-trl"><div class="gw-trl-h">${c.trl.h}</div><div class="gw-trl-v"><span>${c.trl.from}</span><i>→</i><b>${c.trl.to}</b></div></div><div class="gw-badge">${c.badge}</div></div>
-      <div class="gw-p q2"><div class="gw-uses">${c.uses.map(u => `<div class="gw-u"><div class="fl-ic">${ic(u.icon)}</div><div class="gw-ut">${u.t}</div></div>`).join('')}</div></div>
+      <div class="gw-p q1"><div class="gx-big"><div class="gx-num"><span class="gx-a">${c.hero.a}</span><span class="gx-b">${c.hero.b}</span></div><div class="gx-cap">${c.hero.l}</div></div>
+        <svg class="gx-svg" viewBox="0 0 1620 640"><path class="gx-p1" d="M40,500 C175,500 175,470 310,470 S445,430 580,430 S715,380 850,380 S975,300 1110,300"/><path class="gx-p2" d="M1110,300 C1230,300 1250,130 1370,130"/><circle class="gx-ball" r="11"/></svg>
+        ${c.road.map((r, i) => `<div class="gx-n gx-n${i}${r.now ? ' now' : ''}${i === c.road.length - 1 ? ' dst' : ''}" style="left:${[40, 310, 580, 850, 1110, 1370][i]}px;top:${[500, 470, 430, 380, 300, 130][i]}px"><div class="gx-nd"></div><div class="gx-lb"><div class="gx-w">${r.w}</div><div class="gx-t">${r.t}</div></div></div>`).join('')}
+        <div class="gx-chips">${c.kpis.map(k => `<div class="gx-c"><b>${k.v.replace('→', '<i>→</i>')}</b><span>${k.l}</span></div>`).join('')}</div></div>
+      <div class="gw-p q2">
+        <svg class="hx-svg" viewBox="0 0 1620 700">${HX.map((p, i) => `<line class="hx-l hx-l${i}" x1="810" y1="250" x2="${p.ax}" y2="${p.ay}"/>`).join('')}${HX.map((p, i) => `<circle class="hx-d hx-d${i}" r="8" cx="810" cy="250"/>`).join('')}${[640, 740, 880, 980].map((x, i) => `<circle class="hx-cd hx-cd${i}" r="6" cx="${x}" cy="520"/>`).join('')}<circle class="hx-wave" cx="810" cy="250" r="100"/></svg>
+        <div class="hx-core"><img src="assets/sef-logo.png" alt="ŞEF"></div><div class="hx-st hx-s0">${c.hx.before}</div><div class="hx-st hx-s1">${c.hx.after}</div>
+        ${HX.map((p, i) => `<div class="hx-n${p.pr ? ' pr' : ''}" style="left:${p.x}px;top:${p.y}px">${p.pr ? `<div class="hx-pr">${c.hx.pr}</div>` : ''}<div class="hx-nt">${c.uses[i].t}</div><div class="hx-nx">${c.uses[i].d}</div></div>`).join('')}
+        <div class="hx-chh">${c.hx.ch}</div><div class="hx-chs">${c.hx.chips.map(x => `<div class="hx-ch">${x}</div>`).join('')}</div>
+        <div class="hx-msg">${c.hx.msg.replace(/ölçeklenebilir/, '<em>$&</em>')}</div></div>
       ${tag(c.internal)}${src(c)}</div>`,
     beats: [beat('plan', 'gw.n', { trigger: 'auto', afterSec: .4 }, { n: 1 }), beat('kullanim', 'gw.n', {}, { n: 2 })]
   });
-  U.init['gw.n'] = root => { gs($$(root, '.gw-h,.gw-p'), { opacity: 0 }); gs($$(root, '.gw-badge,.gw-trl'), { opacity: 0 }); gs($$(root, '.gw-k'), { opacity: 0 }); };
+  const HX = [{ x: 0, y: 10, ax: 440, ay: 60, pr: 1 }, { x: 1180, y: 10, ax: 1180, ay: 60, pr: 1 }, { x: 0, y: 220, ax: 440, ay: 250 }, { x: 1180, y: 220, ax: 1180, ay: 250 }, { x: 0, y: 400, ax: 440, ay: 440 }, { x: 1180, y: 400, ax: 1180, ay: 440 }];
+  U.init['gw.n'] = root => { gs($$(root, '.gw-h,.gw-p'), { opacity: 0 }); gs($$(root, '.hx-n,.hx-chh,.hx-ch,.hx-st,.hx-msg,.hx-l,.hx-d,.hx-cd,.hx-wave,.hx-core'), { opacity: 0 }); $$(root, '.hx-l').forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
+
+    gs($$(root, '.gw-badge,.gx-n,.gx-c,.gx-big,.gx-ball'), { opacity: 0 }); $$(root, '.gx-svg path').forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; }); };
   U.fx['gw.n'] = (root, r) => {
     const n = r.n, t = TL();
     if (n > 1) t.to($$(root, `.gw-h.g${n - 1},.q${n - 1}`), { opacity: 0, y: -26, duration: .5, ease: 'power2.in' }, 0);
     t.set($$(root, `.gw-h.g${n},.q${n}`), { opacity: 1, y: 0 }, .45).fromTo($(root, `.gw-h.g${n}`), { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, .45);
-    if (n === 1) t.fromTo($$(root, '.gw-k'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, stagger: .25, ease: 'cinema' }, .9).fromTo($(root, '.gw-trl'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, 1.9).to($(root, '.gw-badge'), { opacity: 1, duration: .6 }, 2.4);
+    if (n === 1) {
+      const p1 = $(root, '.gx-p1'), p2 = $(root, '.gx-p2'), ball = $(root, '.gx-ball'), L1 = p1.getTotalLength(), L2 = p2.getTotalLength(), ns = $$(root, '.gx-n'), cnt = { v: 100 }, nb = $(root, '.gx-b');
+      const at = (p, l) => { const q = p.getPointAtLength(l); ball.setAttribute('cx', q.x); ball.setAttribute('cy', q.y); };
+      const D1 = 3.0, S = .9;
+      t.set(ball, { opacity: 1 }, S).fromTo($(root, '.gx-big'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, .6)
+        .set(nb, { opacity: .2 }, 0)
+        .to(p1, { strokeDashoffset: 0, duration: D1, ease: 'power1.inOut' }, S)
+        .to({ l: 0 }, { l: L1, duration: D1, ease: 'power1.inOut', onUpdate: function () { at(p1, this.targets()[0].l); } }, S);
+      [0, 1, 2, 3, 4].forEach(i => t.fromTo(ns[i], { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(2)' }, S + (i / 4) * D1 * .92));
+      const T2 = S + D1 + .15;
+      t.to(p2, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.in' }, T2)
+        .to({ l: 0 }, { l: L2, duration: 1.1, ease: 'power2.in', onUpdate: function () { at(p2, this.targets()[0].l); } }, T2)
+        .fromTo(ns[5], { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .9, ease: 'back.out(2.2)' }, T2 + 1.0)
+        .to(ball, { opacity: 0, duration: .3 }, T2 + 1.1)
+        .to(nb, { opacity: 1, duration: .6 }, T2 + 1.0)
+        .fromTo(nb, { scale: 1.18, transformOrigin: '0 60%' }, { scale: 1, duration: .9, ease: 'power3.out' }, T2 + 1.0)
+        .fromTo($$(root, '.gx-c'), { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .8, stagger: .22, ease: 'cinema' }, T2 + 1.5);
+    }
     if (n === 99) t.fromTo($$(root, '.gw-i'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema', stagger: .3 }, .9).fromTo($(root, '.gw-next'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8 }, 2.0);
-    if (n === 2) t.fromTo($$(root, '.gw-u'), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: .8, ease: 'cinema', stagger: .15 }, .8);
+    if (n === 2) {
+      const S = .9, ns = $$(root, '.hx-n'), ls = $$(root, '.hx-l'), ds = $$(root, '.hx-d'), core = $(root, '.hx-core');
+      t.fromTo(core, { opacity: 0, scale: .5, filter: 'grayscale(1) brightness(.55)' }, { opacity: .6, scale: .62, duration: .8, ease: 'cinema' }, S)
+        .fromTo($(root, '.hx-s0'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6 }, S + .3)
+        .set($(root, '.hx-wave'), { opacity: .9, attr: { r: 90 } }, S + 1.9)
+        .to($(root, '.hx-wave'), { opacity: 0, attr: { r: 1000 }, duration: 1.5, ease: 'power2.out' }, S + 1.9)
+        .to(core, { opacity: 1, scale: 1, filter: 'grayscale(0) brightness(1)', duration: .8, ease: 'back.out(1.8)' }, S + 1.9)
+        .to($(root, '.hx-s0'), { opacity: 0, duration: .3 }, S + 1.9).fromTo($(root, '.hx-s1'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6 }, S + 2.2);
+      [0, 1, 2, 3, 4, 5].forEach(i => {
+        const T = S + (i < 2 ? 2.3 + i * .15 : 3.0 + (i - 2) * .22), p = HX[i];
+        t.to(ls[i], { opacity: 1, strokeDashoffset: 0, duration: .7, ease: 'power2.out' }, T)
+          .fromTo(ns[i], { opacity: 0, y: 24, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'cinema' }, T + .3)
+          .fromTo(ds[i], { opacity: 1, attr: { cx: 810, cy: 250 } }, { attr: { cx: p.ax, cy: p.ay }, duration: 1.0, repeat: 2, ease: 'power1.in' }, T + .3)
+          .set(ds[i], { opacity: 0 }, T + 3.3);
+      });
+      const C0 = S + 4.4;
+      t.fromTo($(root, '.hx-chh'), { opacity: 0 }, { opacity: 1, duration: .6 }, C0)
+        .fromTo($$(root, '.hx-ch'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .6, stagger: .15, ease: 'cinema' }, C0)
+        .fromTo($(root, '.hx-msg'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, C0 + 1.0)
+        .fromTo($(root, '.hx-msg em'), { color: '#f1f1f1' }, { color: '#ff4b59', duration: .9, ease: 'power2.out' }, C0 + 1.8)
+        .fromTo($(root, '.hx-msg em'), { textShadow: '0 0 0 rgba(228,42,56,0)' }, { textShadow: '0 0 30px rgba(228,42,56,.9)', duration: .8, yoyo: true, repeat: 1 }, C0 + 1.8);
+      $$(root, '.hx-cd').forEach((d, i) => t.fromTo(d, { opacity: 1, attr: { cy: 520 } }, { attr: { cy: 345 }, duration: 1.1, repeat: 3, ease: 'power1.in' }, C0 + .5 + i * .2).set(d, { opacity: 0 }, C0 + 5.2 + i * .2));
+    }
     return t;
   };
 
@@ -295,21 +403,50 @@
 
   /* ---------------- 11) KAPANIŞ ---------------- */
   C.closing = c => ({
-    html: `<div class="sc cl${c.videoSrc ? ' wv' : ''}"><div class="cl-glow"></div><img class="cl-logo" src="assets/sef-logo.png" alt="ŞEF"><div class="cl-h">${c.title}</div>
+    html: `<div class="sc cl${c.videoSrc ? ' wv' : ''}"><div class="cl-glow"></div>${c.videoSrc ? `<svg class="cl-limbs" viewBox="0 0 500 520"><g class="lb lb-ar"><line x1="400" y1="210" x2="455" y2="265"/><circle cx="458" cy="268" r="19"/></g><g class="lb lb-al"><line x1="100" y1="210" x2="45" y2="265"/><circle cx="42" cy="268" r="19"/></g><g class="lb lb-lr"><line x1="290" y1="318" x2="290" y2="395"/><ellipse cx="306" cy="404" rx="30" ry="13"/></g><g class="lb lb-ll"><line x1="210" y1="318" x2="210" y2="395"/><ellipse cx="226" cy="404" rx="30" ry="13"/></g></svg>` : ''}<img class="cl-logo" src="assets/sef-logo.png" alt="ŞEF"><div class="cl-h">${c.title}</div>
       <div class="cl-thx"><div class="cl-t">${c.thanks}</div><div class="cl-s">${c.slogan}</div>${c.url ? `<div class="cl-link">${c.qr ? `<img class="cl-qr" src="${c.qr}" alt="QR">` : ''}<div class="cl-u">${c.url}</div></div>` : ''}</div>
-      ${c.videoSrc ? `<div class="cl-phone"><div class="dm-screen"><video src="${c.videoSrc}" ${c.poster ? `poster="${c.poster}"` : ''} playsinline preload="metadata"></video></div></div>` : ''}</div>`,
-    beats: [beat('thanks', 'cl.thanks', { trigger: 'auto', afterSec: .4 })]
+      ${c.videoSrc ? `<div class="cl-btn"></div><div class="cl-phone"><div class="dm-screen"><div class="cl-off"></div><video src="${c.videoSrc}" ${c.poster ? `poster="${c.poster}"` : ''} playsinline preload="auto"></video></div></div>` : ''}</div>`,
+    beats: [beat('thanks', 'cl.thanks', { trigger: 'auto', afterSec: 0 })]
   });
-  U.init['cl.thanks'] = root => { gs($(root, '.cl-glow'), { xPercent: -50, yPercent: -50, opacity: 0 }); gs($$(root, '.cl-h,.cl-thx,.cl-phone'), { opacity: 0 }); if ($(root, 'video')) { gs($(root, '.cl-logo'), { x: -410 }); gs($(root, '.cl-glow'), { x: -300 }); } };
+  U.init['cl.thanks'] = root => { gs($(root, '.cl-glow'), { xPercent: -50, yPercent: -50, opacity: 0 }); gs($$(root, '.cl-h,.cl-thx,.cl-phone,.cl-logo'), { opacity: 0 }); if ($(root, 'video')) { gs($$(root, '.cl-logo,.cl-limbs'), { x: -410 }); gs($(root, '.cl-glow'), { x: -300 }); gs($(root, '.cl-limbs'), { opacity: 0, display: 'none' }); gs($(root, '.cl-btn'), { opacity: 0 }); gs($(root, '.lb-ar'), { svgOrigin: '400 210', scale: 0 }); gs($(root, '.lb-al'), { svgOrigin: '100 210', scale: 0 }); gs($(root, '.lb-lr'), { svgOrigin: '290 318', scale: 0 }); gs($(root, '.lb-ll'), { svgOrigin: '210 318', scale: 0 }); } };
   U.fx['cl.title'] = root => TL().fromTo($(root, '.cl-glow'), { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: 1.8, ease: 'power2.out' }, 0).fromTo($(root, '.cl-h'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.2, ease: 'cinema' }, .2);
   U.fx['cl.thanks'] = root => {
     const t = TL(), v = $(root, 'video');
-    t.fromTo($(root, '.cl-glow'), { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: 1.8, ease: 'power2.out' }, 0).fromTo($(root, '.cl-thx'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, .3);
+    t.fromTo($(root, '.cl-logo'), { opacity: 0 }, { opacity: 1, duration: .9, ease: 'power2.out' }, 0).fromTo($(root, '.cl-glow'), { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: 1.8, ease: 'power2.out' }, 0).fromTo($(root, '.cl-thx'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, .3);
     if (v) {
-      v.onended = () => { const sc = $(root, '.sc'), thx = $(root, '.cl-thx'); gsap.to($(root, '.cl-phone'), { opacity: 0, y: 30, duration: .7, ease: 'power2.in' }); gsap.to(thx, { opacity: 0, duration: .4, onComplete: () => { sc.classList.remove('wv'); gsap.to(thx, { opacity: 1, duration: .8 }); } }); gsap.to($(root, '.cl-logo'), { x: 0, duration: 1.1, ease: 'power3.inOut' }); gsap.to($(root, '.cl-glow'), { x: 0, duration: 1.1 }); };
-      t.set($(root, '.cl-logo'), { x: -410 }, 0).set($(root, '.cl-glow'), { x: -300 }, 0)
-        .fromTo($(root, '.cl-phone'), { opacity: 0, y: 70, rotate: 3 }, { opacity: 1, y: 0, rotate: 0, duration: 1.3, ease: 'cinema' }, .5)
-      .call(() => { v.currentTime = 0; v.muted = false; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => 0); }); }, null, 1.4);
+      v.onended = () => { const sc = $(root, '.sc'), thx = $(root, '.cl-thx'); gsap.to($(root, '.cl-phone'), { opacity: 0, y: 30, duration: .7, ease: 'power2.in' }); gsap.to($(root, '.cl-btn'), { opacity: 0, duration: .5 }); gsap.to(thx, { opacity: 0, duration: .4, onComplete: () => { sc.classList.remove('wv'); gsap.to(thx, { opacity: 1, duration: .8 }); } }); gsap.to($(root, '.cl-logo'), { x: 0, duration: 1.1, ease: 'power3.inOut' }); gsap.to($(root, '.cl-glow'), { x: 0, duration: 1.1 }); };
+      const ch = $$(root, '.cl-logo,.cl-limbs'), arR = $(root, '.lb-ar'), arL = $(root, '.lb-al'), lgR = $(root, '.lb-lr'), lgL = $(root, '.lb-ll'), off = $(root, '.cl-off'), btn = $(root, '.cl-btn'), ph = $(root, '.cl-phone'), limbs = [arR, arL, lgR, lgL];
+      const walk = (T, x1, n) => {
+        const d = n * .3;
+        t.to(ch, { x: x1, duration: d, ease: 'none' }, T)
+          .fromTo(lgR, { rotation: -30 }, { rotation: 30, duration: .3, yoyo: true, repeat: n - 1, ease: 'sine.inOut' }, T)
+          .fromTo(lgL, { rotation: 30 }, { rotation: -30, duration: .3, yoyo: true, repeat: n - 1, ease: 'sine.inOut' }, T)
+          .fromTo(arL, { rotation: -22 }, { rotation: 22, duration: .3, yoyo: true, repeat: n - 1, ease: 'sine.inOut' }, T)
+          .fromTo(ch, { y: 0 }, { y: -12, duration: .15, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut' }, T)
+          .to([lgR, lgL, arL], { rotation: 0, duration: .2 }, T + d);
+      };
+      t.set(ch, { x: -410 }, 0).set($(root, '.cl-glow'), { x: -300 }, 0)
+        .fromTo(ph, { opacity: 0, y: 70, rotate: 3 }, { opacity: 1, y: 0, rotate: 0, duration: 1.3, ease: 'cinema' }, .1)
+        .to(btn, { opacity: 1, duration: .6 }, .6)
+        .set($(root, '.cl-limbs'), { display: 'block' }, .89).to($(root, '.cl-limbs'), { opacity: 1, duration: .2 }, .9)
+        .to(limbs, { scale: 1, duration: .5, ease: 'back.out(2.6)', stagger: .08 }, .9);
+      walk(1.6, 24, 6);
+      t.to(arR, { rotation: -42, duration: .18, ease: 'power2.out' }, 3.45).to(arR, { rotation: -28, duration: .16, yoyo: true, repeat: 1 }, 3.65)
+        .to(btn, { scaleX: .4, duration: .1, yoyo: true, repeat: 1 }, 3.6)
+        .to(off, { opacity: 0, duration: .3, ease: 'power2.out' }, 3.62)
+        .fromTo(ph, { scale: 1 }, { scale: 1.015, duration: .4, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 3.7)
+        .call(() => {
+          if (!v.paused) return;
+          const go = () => { v.muted = false; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => 0); }); };
+          if (v.currentTime > .05) v.currentTime = 0;
+          if (v.readyState >= 3) go(); else v.addEventListener('canplay', go, { once: true });
+        }, null, 3.95)
+        .to(arR, { rotation: 0, duration: .25 }, 4.1)
+        .set(ch, { scaleX: -1 }, 4.2);
+      walk(4.3, -410, 5);
+      t.set(ch, { scaleX: 1 }, 5.85)
+        .to(limbs, { scale: 0, duration: .4, ease: 'back.in(2)', stagger: .05 }, 5.9)
+        .to($(root, '.cl-limbs'), { opacity: 0, duration: .1 }, 6.4).set($(root, '.cl-limbs'), { display: 'none' }, 6.5);
     }
     return t;
   };

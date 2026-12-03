@@ -114,7 +114,7 @@
     if (b < bs.length) { busy = runBeat(s, b); b++; busy.add(() => { busy = null; scheduleAuto(); }); stamp(); emit(); }
     else if (s < D.scenes.length - 1) { const from = s; s++; b = 0; busy = transition(from, s, false); busy.add(() => { busy = null; scheduleAuto(); }); stamp(); emit(); }
   };
-  const prev = () => { if (b > 0) go(s, b - 1); else if (s > 0) go(s - 1, beatsOf(s - 1).length); };
+  const prev = () => { if (b > 0 && !(b === 1 && s > 0 && beatsOf(s)[0].trigger === 'auto')) go(s, b - 1); else if (s > 0) go(s - 1, beatsOf(s - 1).length); };
   const restart = () => { clearTimer(); t0 = null; log = []; go(0, 0); };
 
   const paint = () => {
