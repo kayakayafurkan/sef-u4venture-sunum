@@ -365,6 +365,61 @@
     .to($(root, '.ag-lh'), { opacity: 1, duration: .6 }, .9)
     .fromTo($$(root, '.ag-i'), { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .8, ease: 'cinema', stagger: .3 }, 1.1);
 
+  /* ---------------- 8b) AR-GE: KAZANÇ + PLATFORM ---------------- */
+  C.argeEarn = c => ({
+    html: `<div class="sc ae">${logo()}<div class="ae-k">${c.kicker}</div><h1 class="stitle ae-h">${c.title}</h1><div class="ae-sub">${c.sub}</div>
+      <div class="ae-c ae-l"><div class="ae-ck">${c.left.k}</div><div class="ae-big">${c.left.v}</div><div class="ae-cl">${c.left.l}</div><div class="ae-cs">${c.left.s}</div></div>
+      <div class="ae-m"><div class="ae-mh">${c.mid.h}</div>${c.mid.rows.map(r => `<div class="ae-r"><div class="ae-rt">${r.a}<i>≠</i>${r.b}</div><div class="ae-rd">${r.d}</div></div>`).join('')}</div>
+      <div class="ae-c ae-g"><div class="ae-ck">${c.goal.k}</div><div class="ae-big">${c.goal.v}</div><div class="ae-cl">${c.goal.l}</div><div class="ae-cs">${c.goal.s}</div></div>
+      <div class="ae-msg">${c.msg.replace(/(sürdürülebilir bir iş kurar)/, '<em>$1</em>')}</div>${src(c)}</div>`,
+    beats: [beat('kazanc', 'ae.in', { trigger: 'auto', afterSec: .4 }), beat('mesaj', 'ae.msg')]
+  });
+  U.init['ae.in'] = root => { gs($$(root, '.ae-k,.ae-h,.ae-sub,.ae-c,.ae-mh,.ae-r,.ae-msg'), { opacity: 0 }); };
+  U.fx['ae.in'] = root => {
+    const t = TL(), big = $$(root, '.ae-big'), cnt = { v: 0 };
+    t.fromTo($$(root, '.ae-k,.ae-h,.ae-sub'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema', stagger: .12 }, 0)
+      .fromTo($(root, '.ae-l'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: 'cinema' }, .6)
+      .to($(root, '.ae-mh'), { opacity: 1, duration: .6 }, 1.2)
+      .fromTo($$(root, '.ae-r'), { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .8, ease: 'cinema', stagger: .35 }, 1.4)
+      .fromTo($(root, '.ae-g'), { opacity: 0, y: 40, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'cinema' }, 2.7)
+      .fromTo($(root, '.ae-g .ae-big'), { scale: 1.2, transformOrigin: '0 60%' }, { scale: 1, duration: 1, ease: 'power3.out' }, 2.9);
+    return t;
+  };
+  U.init['ae.msg'] = () => {};
+  U.fx['ae.msg'] = root => TL().fromTo($(root, '.ae-msg'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema' }, 0)
+    .fromTo($(root, '.ae-msg em'), { color: '#f1f1f1' }, { color: '#ff4b59', duration: .9, ease: 'power2.out' }, .8)
+    .fromTo($(root, '.ae-msg em'), { textShadow: '0 0 0 rgba(228,42,56,0)' }, { textShadow: '0 0 30px rgba(228,42,56,.9)', duration: .8, yoyo: true, repeat: 1 }, .8);
+
+  const APN = [{ x: 150, y: 400, ex: 670, ey: 485 }, { x: 150, y: 640, ex: 670, ey: 725 }, { x: 1250, y: 400, ex: 1250, ey: 485 }, { x: 1250, y: 640, ex: 1250, ey: 725 }, { x: 710, y: 860, ex: 960, ey: 860 }];
+  C.argePlatform = c => ({
+    html: `<div class="sc ap">${logo()}<div class="ae-k">${c.kicker}</div><h1 class="stitle ae-h">${c.title}</h1>
+      <svg class="ap-svg" viewBox="0 0 1920 1080">${APN.map((p, i) => `<line class="ap-l ap-l${i}" x1="960" y1="600" x2="${p.ex}" y2="${p.ey}"/>`).join('')}${APN.map((p, i) => `<circle class="ap-d ap-d${i}" r="8" cx="960" cy="600"/>`).join('')}</svg>
+      <div class="ap-h ap-hl">${c.leftH}</div><div class="ap-h ap-hr">${c.rightH}</div>
+      <div class="ap-lb">${c.center}</div><div class="ap-core"><img src="assets/sef-logo.png" alt="ŞEF"></div>
+      ${c.nodes.map((n, i) => `<div class="ap-n${i === 0 ? ' dash' : ''}" style="left:${APN[i].x}px;top:${APN[i].y}px"><div class="ap-nk">${n.k}</div><div class="ap-nt">${n.t}</div><div class="ap-nx">${n.d}</div></div>`).join('')}${src(c)}</div>`,
+    beats: [beat('cekirdek', 'ap.core', { trigger: 'auto', afterSec: .4 }), beat('dallar', 'ap.nodes')]
+  });
+  U.init['ap.core'] = root => {
+    gs($$(root, '.ae-k,.ae-h,.ap-h,.ap-lb,.ap-core,.ap-n,.ap-l,.ap-d'), { opacity: 0 });
+    $$(root, '.ap-l').forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
+  };
+  U.fx['ap.core'] = root => TL().fromTo($$(root, '.ae-k,.ae-h'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'cinema', stagger: .1 }, 0)
+    .fromTo($(root, '.ap-core'), { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .9, ease: 'back.out(1.8)' }, .5)
+    .fromTo($(root, '.ap-lb'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6 }, .9);
+  U.init['ap.nodes'] = () => {};
+  U.fx['ap.nodes'] = root => {
+    const t = TL(), ls = $$(root, '.ap-l'), ds = $$(root, '.ap-d'), ns = $$(root, '.ap-n');
+    t.to($$(root, '.ap-h'), { opacity: 1, duration: .6, stagger: .15 }, 0);
+    APN.forEach((p, i) => {
+      const T = .2 + i * .35;
+      t.to(ls[i], { opacity: 1, strokeDashoffset: 0, duration: .7, ease: 'power2.out' }, T)
+        .fromTo(ns[i], { opacity: 0, y: 24, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'cinema' }, T + .3)
+        .fromTo(ds[i], { opacity: 1, attr: { cx: 960, cy: 600 } }, { attr: { cx: p.ex, cy: p.ey }, duration: 1.0, repeat: 2, ease: 'power1.in' }, T + .3)
+        .set(ds[i], { opacity: 0 }, T + 3.3);
+    });
+    return t;
+  };
+
   /* ---------------- 9) BÜYÜME + FİNANS + YATIRIM ---------------- */
   C.growth = c => ({
     html: `<div class="sc gw">${logo()}<h1 class="stitle gw-h g1">${c.h1}</h1><h1 class="stitle gw-h g2">${c.h3}</h1>
@@ -437,7 +492,7 @@
   /* ---------------- 10) MENTÖRLER ---------------- */
   C.mentors = c => ({
     html: `<div class="sc mt">${logo()}<h1 class="stitle mt-h">${c.title}</h1>
-      <div class="mt-row${c.people.length > 3 ? ' n4' : c.people.length > 2 ? ' n3' : ''}">${c.people.map(p => `<div class="mt-p"><div class="mt-ph">${p.portrait ? `<img src="${p.portrait}" alt="${p.name}">` : `<b>${p.init}</b>`}</div><div class="mt-tx"><div class="mt-n">${p.name}</div><div class="mt-r">${p.role}</div><div class="mt-x">${p.expertise}</div><ul>${p.facts.map(f => `<li>${f}</li>`).join('')}</ul></div></div>`).join('')}</div>
+      <div class="mt-row${c.people.length > 4 ? ' n5' : c.people.length > 3 ? ' n4' : c.people.length > 2 ? ' n3' : ''}">${c.people.map(p => `<div class="mt-p"><div class="mt-ph">${p.portrait ? `<img src="${p.portrait}" alt="${p.name}">` : `<b>${p.init}</b>`}</div><div class="mt-tx"><div class="mt-n">${p.name}</div><div class="mt-r">${p.role}</div><div class="mt-x">${p.expertise}</div><ul>${p.facts.map(f => `<li>${f}</li>`).join('')}</ul></div></div>`).join('')}</div>
       <div class="mt-note">${c.note}</div>${tag(c.internal)}${src(c)}</div>`,
     beats: [beat('in', 'mt.in', { trigger: 'auto', afterSec: .4 })]
   });
