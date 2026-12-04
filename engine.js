@@ -117,7 +117,9 @@
   const prev = () => { if (b > 0 && !(b === 1 && s > 0 && beatsOf(s)[0].trigger === 'auto')) go(s, b - 1); else if (s > 0) go(s - 1, beatsOf(s - 1).length); };
   const restart = () => { clearTimer(); t0 = null; log = []; go(0, 0); };
 
+  const pgn = D.pageNumbers ? stage.appendChild(Object.assign(document.createElement('div'), { id: 'pgnum' })) : null;
   const paint = () => {
+    if (pgn) { pgn.textContent = s + 1; pgn.style.display = s === 0 ? 'none' : 'block'; }
     const sc = D.scenes[s], bs = beatsOf(s), nxt = b < bs.length ? `${sc.id} · adım ${b + 1}/${bs.length}` : (D.scenes[s + 1] ? 'sonraki sahne: ' + D.scenes[s + 1].id : 'son');
     hud.innerHTML = `<b>${sc.id}</b> (${s + 1}/${D.scenes.length}) · adım ${b}/${bs.length}<br>Konuşmacı: ${sc.speaker || '-'} · hedef ${sc.targetSec || '-'} sn<br>${sc.speech || ''}<br><small>${nxt} · otomatik: ${autoOn ? 'açık' : 'kapalı'} · kayıt: ${rec ? 'açık' : 'kapalı'}</small>`;
   };

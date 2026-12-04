@@ -77,3 +77,5 @@ body{position:fixed;inset:0}
 .scene[data-theme=red]{background:var(--red)}.scene[data-theme=red] .stitle,.scene[data-theme=red] .mv,.scene[data-theme=red] .ml,.scene[data-theme=red] .ln,.scene[data-theme=red] .sub,.scene[data-theme=red] .src,.scene[data-theme=red] .badge{color:#fff}.scene[data-theme=red] .m{border-top-color:#fff}.scene[data-theme=red] .ln.emph{color:#1b0509}.scene[data-theme=red] .badge{border-color:rgba(255,255,255,.6)}
 .endlbl{font-size:30px;fill:var(--dim);font-family:Inter}.endlbl.projection{fill:var(--red)}
 .slogo.mark{width:240px;height:240px;border-radius:0;margin:30px auto 0}.ph .pw{margin-top:34px}
+
+#pgnum{position:absolute;right:56px;bottom:40px;z-index:6;font-size:22px;font-weight:600;color:rgba(241,241,241,.45);letter-spacing:.04em;pointer-events:none}
